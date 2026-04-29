@@ -1,0 +1,540 @@
+1.AUTH SERVICE 
+
+// Public endpoints
+POST   /api/v1/auth/register
+POST   /api/v1/auth/login
+POST   /api/v1/auth/refresh-token
+POST   /api/v1/auth/forgot-password
+POST   /api/v1/auth/reset-password
+POST   /api/v1/auth/verify-email/:token
+POST   /api/v1/auth/logout
+
+// Protected endpoints
+GET    /api/v1/auth/me
+PUT    /api/v1/auth/change-password
+GET    /api/v1/auth/permissions
+POST   /api/v1/auth/roles (Admin only)
+
+2.Patient service 
+// Patient Management
+POST   /api/v1/patients
+GET    /api/v1/patients
+GET    /api/v1/patients/:id
+PUT    /api/v1/patients/:id
+DELETE /api/v1/patients/:id (Soft delete)
+GET    /api/v1/patients/search?q=name&phone=&email=
+GET    /api/v1/patients/:id/medical-history
+
+// Demographics
+PUT    /api/v1/patients/:id/contact
+PUT    /api/v1/patients/:id/emergency-contact
+PUT    /api/v1/patients/:id/insurance
+
+// Appointments
+POST   /api/v1/appointments
+GET    /api/v1/appointments
+GET    /api/v1/appointments/:id
+PUT    /api/v1/appointments/:id
+DELETE /api/v1/appointments/:id
+GET    /api/v1/patients/:id/appointments
+GET    /api/v1/appointments/doctor/:doctorId?date=
+PUT    /api/v1/appointments/:id/status (scheduled/cancelled/completed/no-show)
+
+3.Clinical Service 
+// Electronic Health Records
+POST   /api/v1/ehr/records
+GET    /api/v1/ehr/records/:patientId
+GET    /api/v1/ehr/records/:patientId/visit/:visitId
+PUT    /api/v1/ehr/records/:id
+
+// Clinical Notes (SOAP format)
+POST   /api/v1/clinical/notes
+GET    /api/v1/clinical/notes/:patientId
+PUT    /api/v1/clinical/notes/:id
+POST   /api/v1/clinical/notes/:id/template (Use templates)
+
+// Diagnoses (ICD-10)
+POST   /api/v1/diagnoses
+GET    /api/v1/diagnoses/search?code=&description=
+POST   /api/v1/patients/:id/diagnoses
+GET    /api/v1/patients/:id/diagnoses
+
+// Medications (RxNorm)
+POST   /api/v1/medications/prescribe
+GET    /api/v1/medications/patient/:patientId
+PUT    /api/v1/medications/prescription/:id
+GET    /api/v1/medications/interactions (Check drug interactions)
+
+// Allergies
+POST   /api/v1/allergies
+GET    /api/v1/patients/:id/allergies
+DELETE /api/v1/patients/:id/allergies/:allergyId
+
+// Vitals
+POST   /api/v1/vitals
+GET    /api/v1/vitals/:patientId
+GET    /api/v1/vitals/:patientId/trends (Graph data)
+
+// Immunizations
+POST   /api/v1/immunizations
+GET    /api/v1/immunizations/:patientId
+GET    /api/v1/immunizations/schedule (CDC schedule)
+
+4.Billing Services 
+// Claims Management
+POST   /api/v1/claims
+GET    /api/v1/claims/:patientId
+PUT    /api/v1/claims/:id/status
+POST   /api/v1/claims/:id/submit
+
+// Invoicing
+POST   /api/v1/invoices
+GET    /api/v1/invoices/:patientId
+PUT    /api/v1/invoices/:id/pay
+GET    /api/v1/invoices/outstanding
+
+// Insurance Verification
+POST   /api/v1/insurance/verify
+GET    /api/v1/insurance/patient/:patientId
+POST   /api/v1/insurance/eligibility-check
+
+// Coding (CPT, HCPCS)
+GET    /api/v1/codes/cpt/search
+GET    /api/v1/codes/icd/search
+POST   /api/v1/encounter/coding (Auto-suggest codes)
+
+5.Pharmacy Service 
+// Prescription Management
+POST   /api/v1/pharmacy/prescriptions
+GET    /api/v1/pharmacy/prescriptions/patient/:patientId
+PUT    /api/v1/pharmacy/prescriptions/:id/fill
+GET    /api/v1/pharmacy/prescriptions/ready-for-pickup
+
+// Electronic Prescribing (eRx)
+POST   /api/v1/pharmacy/erx/send
+GET    /api/v1/pharmacy/erx/status/:prescriptionId
+
+// Medication History
+GET    /api/v1/pharmacy/history/:patientId
+GET    /api/v1/pharmacy/refills/requested
+POST   /api/v1/pharmacy/refills/approve/:id
+
+// Inventory (for hospital pharmacy)
+GET    /api/v1/pharmacy/inventory
+POST   /api/v1/pharmacy/inventory/order
+
+6.Laboratory Service
+// Lab Orders
+POST   /api/v1/lab/orders
+GET    /api/v1/lab/orders/:patientId
+PUT    /api/v1/lab/orders/:id/status
+GET    /api/v1/lab/orders/:id/results
+
+// Lab Results
+POST   /api/v1/lab/results (HL7/FHIR format)
+GET    /api/v1/lab/results/:patientId
+GET    /api/v1/lab/results/:patientId/abnormal
+
+// Radiology
+POST   /api/v1/radiology/orders
+GET    /api/v1/radiology/orders/:patientId
+POST   /api/v1/radiology/reports/:orderId
+GET    /api/v1/radiology/images/:patientId (PACS integration)
+
+// Reference Ranges
+GET    /api/v1/lab/tests/:testId/reference-ranges
+
+7. Notification Service 
+// Communication
+POST   /api/v1/notifications/sms (Appointment reminders)
+POST   /api/v1/notifications/email
+POST   /api/v1/notifications/push
+
+// Templates
+GET    /api/v1/notifications/templates
+POST   /api/v1/notifications/templates
+
+// Preferences
+GET    /api/v1/patients/:id/notification-preferences
+PUT    /api/v1/patients/:id/notification-preferences
+
+8.Analytics Service 
+// Clinical Analytics
+GET    /api/v1/analytics/dashboard (KPI dashboard)
+GET    /api/v1/analytics/patient-outcomes
+GET    /api/v1/analytics/readmission-rates
+GET    /api/v1/analytics/common-diagnoses
+
+// Operational Analytics
+GET    /api/v1/analytics/appointment-trends
+GET    /api/v1/analytics/doctor-productivity
+GET    /api/v1/analytics/wait-times
+
+// Financial Analytics
+GET    /api/v1/analytics/revenue
+GET    /api/v1/analytics/claim-denial-rates
+GET    /api/v1/analytics/cost-per-visit
+
+// Population Health
+GET    /api/v1/analytics/population/demographics
+GET    /api/v1/analytics/population/risk-stratification
+GET    /api/v1/analytics/population/chronic-disease
+
+
+// models/patient.go
+type Patient struct {
+    ID              uint
+    UserID          uint  // Link to auth user
+    MRN             string (Medical Record Number)
+    FirstName, LastName, DOB
+    Gender, BloodType
+    SSN (encrypted)
+    Address, Phone, Email
+    EmergencyContactName, EmergencyContactPhone
+    PrimaryPhysicianID
+    InsuranceProvider, InsuranceID
+}
+
+// models/appointment.go
+type Appointment struct {
+    ID, PatientID, DoctorID, Status
+    DateTime, Duration, Reason, Notes
+    Type (virtual/in-person)
+    ReminderSent
+}
+
+// models/clinical_record.go
+type ClinicalRecord struct {
+    ID, PatientID, VisitID, DoctorID
+    Subjective, Objective, Assessment, Plan (SOAP)
+    Diagnosis []Diagnosis
+    Prescriptions []Prescription
+    VitalSigns VitalSigns
+    VisitDate
+}
+
+// models/prescription.go
+type Prescription struct {
+    ID, PatientID, DoctorID, MedicationID
+    Dosage, Frequency, Duration, Refills
+    Status, PharmacyID
+    FilledAt, FilledBy
+}
+
+
+Implementation Plan
+Week 1-2: Create shared packages (models, utils, middleware, messaging)
+
+Week 3-4: Set up API Gateway (Fiber with service discovery)
+
+Week 5-6: Implement Auth & Patient services
+
+Week 7-8: Implement Clinical & Pharmacy services
+
+Week 9-10: Implement Lab & Billing services
+
+Week 11-12: Add Notifications, Analytics, and Testing
+
+Communication Protocol
+Synchronous: gRPC between services
+
+Asynchronous: RabbitMQ/Kafka for events (PatientRegistered, PrescriptionFilled, etc.)
+
+External: REST API via Gateway
+
+Database per Service
+Auth: PostgreSQL
+
+Patient: PostgreSQL
+
+Clinical: PostgreSQL + Elasticsearch (for search)
+
+Lab: MongoDB (for unstructured results)
+
+Analytics: ClickHouse/TimescaleDB
+
+Security Considerations
+HIPAA compliance required
+
+Audit logging for all PHI access
+
+Data encryption at rest and in transit
+
+Role-based access control (RBAC)
+
+Session management with JWT refresh tokens
+
+9.Provider Management service 
+// Provider onboarding & credentialing
+POST   /api/v1/providers/register
+GET    /api/v1/providers
+GET    /api/v1/providers/:id
+PUT    /api/v1/providers/:id
+GET    /api/v1/providers/specialty/:specialty
+
+// Credentialing & Privileges
+POST   /api/v1/providers/:id/credentials (Medical license, DEA, Board cert)
+GET    /api/v1/providers/:id/credentials/expiring
+PUT    /api/v1/providers/:id/privileges (Hospital admitting privileges)
+
+// Schedules
+POST   /api/v1/providers/:id/schedule
+GET    /api/v1/providers/:id/availability
+PUT    /api/v1/providers/:id/schedule/block (Time off, holidays)
+
+// Performance metrics
+GET    /api/v1/providers/:id/metrics (Patient satisfaction, quality scores)
+GET    /api/v1/providers/:id/productivity (RVUs, patient volume)
+
+10.Care team service 
+// Patient assignment & care teams
+POST   /api/v1/care-teams
+GET    /api/v1/patients/:id/care-team
+PUT    /api/v1/care-teams/:id (Add/remove members)
+GET    /api/v1/providers/:id/patients (Doctor's patient panel)
+
+// Patient handoffs
+POST   /api/v1/handoffs
+GET    /api/v1/handoffs/pending
+PUT    /api/v1/handoffs/:id/accept
+GET    /api/v1/handoffs/:id (Continuity of care document)
+
+// Referrals (Doctor-Doctor)
+POST   /api/v1/referrals (PCP to specialist)
+GET    /api/v1/referrals/incoming
+GET    /api/v1/referrals/outgoing
+PUT    /api/v1/referrals/:id/status (Pending/Accepted/Declined/Completed)
+GET    /api/v1/referrals/patient/:patientId
+
+// Consultations
+POST   /api/v1/consultations (Request specialist consult)
+GET    /api/v1/consultations/pending
+POST   /api/v1/consultations/:id/response
+GET    /api/v1/consultations/urgent (Stat consults)
+
+// Secure messaging (Doctor-Patient)
+POST   /api/v1/messages
+GET    /api/v1/conversations/:patientId/:doctorId
+PUT    /api/v1/messages/:id/read
+POST   /api/v1/messages/triage (Auto-categorize urgent messages)
+
+11.Prescription service 
+// Electronic Prescribing (eRx) enhanced
+POST   /api/v1/erx/prescribe (Doctor writes prescription)
+GET    /api/v1/erx/pharmacy/:pharmacyId/queue (Pharmacy receives)
+PUT    /api/v1/erx/prescription/:id/verify (Pharmacist verification)
+POST   /api/v1/erx/prescription/:id/dispense
+
+// Prior authorization (Doctor-Pharmacy-Insurance)
+POST   /api/v1/prior-auth/request (Doctor requests)
+GET    /api/v1/prior-auth/pending/pharmacy/:pharmacyId
+PUT    /api/v1/prior-auth/:id/submit (Pharmacy submits to insurance)
+GET    /api/v1/prior-auth/status/:id
+
+// Formulary checking
+GET    /api/v1/formulary/patient/:patientId
+POST   /api/v1/formulary/check (Drug coverage & alternatives)
+
+// Prescription renewal requests
+POST   /api/v1/renewals/request (Patient/Pharmacy)
+GET    /api/v1/renewals/pending/doctor/:doctorId
+PUT    /api/v1/renewals/:id/approve
+POST   /api/v1/renewals/:id/deny
+
+// Medication therapy management (MTM)
+POST   /api/v1/mtm/review (Pharmacist reviews patient meds)
+GET    /api/v1/mtm/recommendations/doctor/:doctorId
+POST   /api/v1/mtm/recommendations/:id/implement
+
+12.Adminstration service 
+// User management (Admin only)
+GET    /api/v1/admin/users
+POST   /api/v1/admin/users/roles
+PUT    /api/v1/admin/users/:id/department
+GET    /api/v1/admin/audit-logs (Track all PHI access)
+
+// Privilege management
+POST   /api/v1/admin/privileges
+GET    /api/v1/admin/providers/:id/privileges
+PUT    /api/v1/admin/privileges/:id (Grant/revoke)
+GET    /api/v1/admin/expiring-privileges
+
+// Compliance & quality measures
+POST   /api/v1/admin/compliance/report
+GET    /api/v1/admin/compliance/mips (Merit-based Incentive)
+GET    /api/v1/admin/compliance/meaningful-use
+POST   /api/v1/admin/incident-report
+
+// Facility management
+POST   /api/v1/admin/facilities
+GET    /api/v1/admin/facilities/:id/resources
+PUT    /api/v1/admin/facilities/:id/capacity
+
+// Policy management
+POST   /api/v1/admin/policies
+GET    /api/v1/admin/policies/active
+PUT    /api/v1/admin/policies/:id/acknowledge (Doctor acknowledges)
+
+// Rounding lists
+GET    /api/v1/admin/rounding/doctor/:doctorId
+POST   /api/v1/admin/rounding/patient/:patientId (Add to rounding list)
+
+13.Hospital service 
+// Admission/Discharge/Transfer (ADT)
+POST   /api/v1/hospital/admit
+GET    /api/v1/hospital/inpatients
+PUT    /api/v1/hospital/transfer/:patientId (Bed transfer)
+POST   /api/v1/hospital/discharge/:patientId
+GET    /api/v1/hospital/bed-availability
+
+// Inpatient orders
+POST   /api/v1/hospital/orders
+GET    /api/v1/hospital/patients/:patientId/orders
+PUT    /api/v1/hospital/orders/:id/status (Ordered/Performed/Cancelled)
+GET    /api/v1/hospital/orders/lab (To lab service)
+GET    /api/v1/hospital/orders/pharmacy (To pharmacy service)
+
+// Patient tracking board
+GET    /api/v1/hospital/tracking/emergency
+GET    /api/v1/hospital/tracking/icu
+GET    /api/v1/hospital/tracking/floor/:unit
+
+// Consult requests (Hospital setting)
+POST   /api/v1/hospital/consults
+GET    /api/v1/hospital/consults/active
+GET    /api/v1/hospital/on-call/:specialty (Who's on call)
+
+// Surgical services
+POST   /api/v1/hospital/surgery/schedule
+GET    /api/v1/hospital/or-schedule (Operating room)
+GET    /api/v1/hospital/surgery/:id/team
+PUT    /api/v1/hospital/surgery/:id/status
+
+// Discharge planning
+POST   /api/v1/hospital/discharge-plan
+GET    /api/v1/hospital/patients/:patientId/discharge-summary
+POST   /api/v1/hospital/transition-care (To skilled nursing facility)
+
+14.Clinical Service 
+// Clinical guidelines
+POST   /api/v1/cds/check-order (Checks against best practices)
+GET    /api/v1/cds/guidelines/:condition
+POST   /api/v1/cds/alerts (Drug-drug, drug-allergy, drug-condition)
+
+// Order sets
+GET    /api/v1/cds/order-sets/:specialty
+POST   /api/v1/cds/order-sets/:id/apply
+
+// Risk scoring
+POST   /api/v1/cds/risk/readmission
+POST   /api/v1/cds/risk/fall
+POST   /api/v1/cds/risk/sepsis
+
+// Clinical pathways
+GET    /api/v1/cds/pathways/:diagnosis
+POST   /api/v1/cds/pathways/:id/enroll
+
+data models to add 
+// models/care_team.go
+type CareTeam struct {
+    ID          uint
+    PatientID   uint
+    Members     []CareTeamMember
+    PrimaryCare bool
+    CreatedAt   time.Time
+}
+
+type CareTeamMember struct {
+    ProviderID   uint
+    Role         string (PCP, Specialist, Nurse, Pharmacist)
+    Active       bool
+    StartDate    time.Time
+    EndDate      *time.Time
+}
+
+// models/referral.go
+type Referral struct {
+    ID               uint
+    ReferringDoctorID uint
+    ReceivingDoctorID uint
+    PatientID        uint
+    Specialty        string
+    Urgency          string (Routine, Urgent, Emergency)
+    Reason           string
+    Status           string
+    Notes            string
+    CreatedAt        time.Time
+    AcceptedAt       *time.Time
+    CompletedAt      *time.Time
+}
+
+// models/hospital_admission.go
+type HospitalAdmission struct {
+    ID              uint
+    PatientID       uint
+    AttendingDoctorID uint
+    AdmissionDate   time.Time
+    DischargeDate   *time.Time
+    AdmissionType   string (Emergency, Elective, Transfer)
+    RoomNumber      string
+    BedNumber       string
+    Unit            string (ICU, Med-Surg, Telemetry)
+    Status          string (Admitted, Transferred, Discharged)
+    Diagnosis       string
+}
+
+// models/privilege.go
+type Privilege struct {
+    ID            uint
+    ProviderID    uint
+    PrivilegeType string (Prescribe, Admit, Surgery, LabOrder)
+    FacilityID    uint
+    GrantedBy     uint
+    GrantedDate   time.Time
+    ExpiryDate    *time.Time
+    Status        string (Active, Suspended, Expired)
+}
+
+
+// Gateway routing rules
+/api/v1/doctors/* -> Provider Service
+/api/v1/patients/* -> Patient Service  
+/api/v1/clinical/* -> Clinical Service
+/api/v1/pharmacy/* -> Pharmacy Service
+/api/v1/hospital/* -> Hospital Ops Service
+/api/v1/admin/* -> Admin Service
+/api/v1/care/* -> Care Team Service
+/api/v1/referrals/* -> Care Team Service
+/api/v1/erx/* -> Prescription Service
+/api/v1/cds/* -> Clinical Decision Support
+
+Events published:
+- patient.assigned (Doctor gets new patient)
+- prescription.written (Pharmacy notified)
+- prescription.filled (Patient notified)
+- admission.ordered (Hospital ops notified)
+- consult.requested (Specialist notified)
+- privilege.granted (Provider notified)
+- referral.completed (Referring doctor notified)
+- discharge.planned (Care coordinator notified)
+
+
+Service dependencies:
+- Auth Service (called by ALL services)
+- Provider Service (core dependency for doctor info)
+- Patient Service (core for patient context)
+- Event Bus (RabbitMQ/Kafka) for async communication
+- Redis (for session sharing, rate limiting)
+- Elasticsearch (for search across services)
+
+Missing? We should also consider:
+Telehealth Service - Virtual visits, video conferencing integration
+
+Patient Portal Service - Patient-facing API (different from internal)
+
+IoT/Device Service - Wearables, remote patient monitoring
+
+Interoperability Service - FHIR/HL7 interfaces, HIEs
+
+Research/Trials Service - Clinical trial matching, research data
+
